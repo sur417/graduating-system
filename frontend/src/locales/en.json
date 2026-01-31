@@ -1,0 +1,85 @@
+{
+    "nav": {
+      "gradingSystem": "Grading System",
+      "login": "Login",
+      "register": "Register",
+      "logout": "Logout",
+      "dashboard": "Dashboard",
+      "submit": "Submit",
+      "submissions": "Submissions",
+      "grades": "Grades",
+      "subjects": "Subjects",
+      "grade": "Grade"
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Enter your email and password to continue.",
+      "adminNote": "Admin or lecturer? Sign in here with your existing account.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "signingIn": "Signing in…",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Register"
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Register as a student, lecturer, or admin.",
+      "subtitleStudent": "Create your student account.",
+      "studentOnly": "Only students can register here. Admins and lecturers are added by the system administrator.",
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "role": "Role",
+      "submit": "Register",
+      "creating": "Creating…",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Sign in",
+      "created": "Account created. You can sign in now.",
+      "failed": "Registration failed",
+      "useLoginIfAdmin": "If you are admin or lecturer, use Sign in with your existing account."
+    },
+    "student": {
+      "dashboardTitle": "Student Dashboard",
+      "myGrades": "My grades",
+      "mySubmissions": "My submissions"
+    },
+    "admin": {
+      "dashboardTitle": "Admin Dashboard",
+      "dashboardSubtitle": "Manage users, students and subjects for the grading system.",
+      "users": "Users",
+      "subjects": "Subjects",
+      "students": "Students",
+      "addStudent": "Add student",
+      "newStudentName": "Student name",
+      "newStudentEmail": "Student email",
+      "newStudentPassword": "Password",
+      "createStudent": "Add student",
+      "creatingStudent": "Adding…",
+      "studentAdded": "Student added successfully.",
+      "studentAddFailed": "Failed to add student.",
+      "emailAlreadyRegistered": "Email already registered.",
+      "newSubjectName": "New subject name",
+      "lecturer": "Lecturer",
+      "assignLecturer": "Assign lecturer (optional)",
+      "createSubject": "Create subject",
+      "creatingSubject": "Creating…",
+      "subjectCreated": "Subject created.",
+      "noLecturer": "— None —",
+      "noSubjects": "No subjects yet. Create one above.",
+      "noStudents": "No students yet. Add students above or they can register themselves."
+    },
+    "validation": {
+      "emailInvalid": "Please enter a valid email address.",
+      "passwordTooShort": "Password must be at least 4 characters.",
+      "nameRequired": "Name is required.",
+      "emailRequired": "Email is required.",
+      "passwordRequired": "Password is required."
+    },
+    "common": {
+      "language": "Language",
+      "en": "English",
+      "ru": "Russian",
+      "hy": "Armenian"
+    }
+  }

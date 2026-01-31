@@ -1,0 +1,84 @@
+{
+  "nav": {
+    "gradingSystem": "Գնահատման համակարգ",
+    "login": "Մուտք",
+    "register": "Գրանցում",
+    "logout": "Դուրս գալ",
+    "dashboard": "Վահանակ",
+    "submit": "Ներկայացնել",
+    "submissions": "Աշխատանքներ",
+    "grades": "Գնահատականներ",
+    "subjects": "Առարկաներ",
+    "grade": "Գնահատել"
+  },
+  "login": {
+    "title": "Մուտք",
+    "subtitle": "Մուտքագրեք email և գաղտնաբառը։",
+    "email": "Email",
+    "password": "Գաղտնաբառ",
+    "submit": "Մուտք գործել",
+    "signingIn": "Մուտք…",
+    "noAccount": "Հաշիվ չունե՞ք։",
+    "registerLink": "Գրանցում"
+  },
+  "register": {
+    "title": "Հաշիվ ստեղծել",
+    "subtitle": "Գրանցվեք որպես ուսանող, դասախոս կամ ադմին։",
+    "subtitleStudent": "Ստեղծեք ձեր ուսանողական հաշիվը։",
+    "studentOnly": "Այստեղ կարող են գրանցվել միայն ուսանողները։ Ադմիններն ու դասախոսները ավելացնում է համակարգի ադմինը։",
+    "name": "Անուն",
+    "email": "Email",
+    "password": "Գաղտնաբառ",
+    "role": "Դեր",
+    "submit": "Գրանցվել",
+    "creating": "Ստեղծվում է…",
+    "hasAccount": "Արդեն հաշիվ ունե՞ք։",
+    "loginLink": "Մուտք",
+    "created": "Հաշիվը ստեղծվել է։ Կարող եք մուտք գործել։",
+    "failed": "Գրանցումը ձախողվեց",
+    "useLoginIfAdmin": "Եթե ադմին կամ դասախոս եք — մուտք գործեք ձեր հաշվով։"
+  },
+  "student": {
+    "dashboardTitle": "Ուսանողի վահանակ",
+    "myGrades": "Իմ գնահատականները",
+    "mySubmissions": "Իմ աշխատանքները"
+  },
+  "admin": {
+    "dashboardTitle": "Ադմինի վահանակ",
+    "dashboardSubtitle": "Կառավարեք օգտատերերին, ուսանողներին և առարկաները։",
+    "users": "Օգտատերեր",
+    "subjects": "Առարկաներ",
+    "students": "Ուսանողներ",
+    "addStudent": "Ավելացնել ուսանող",
+    "newStudentName": "Ուսանողի անուն",
+    "newStudentEmail": "Email",
+    "newStudentPassword": "Գաղտնաբառ",
+    "createStudent": "Ավելացնել ուսանող",
+    "creatingStudent": "Ավելացվում է…",
+    "studentAdded": "Ուսանողը հաջողությամբ ավելացվել է։",
+    "studentAddFailed": "Ուսանող ավելացնել չհաջողվեց։",
+    "emailAlreadyRegistered": "Այս email-ը արդեն գրանցված է։",
+    "newSubjectName": "Առարկայի անուն",
+    "lecturer": "Դասախոս",
+    "assignLecturer": "Դասախոս (ընտրովի)",
+    "createSubject": "Ստեղծել առարկա",
+    "creatingSubject": "Ստեղծվում է…",
+    "subjectCreated": "Առարկան ստեղծվել է։",
+    "noLecturer": "— Ոչ մեկ —",
+    "noSubjects": "Առարկաներ դեռ չկան։ Ստեղծեք վերևում։",
+    "noStudents": "Ուսանողներ դեռ չկան։ Ավելացրեք վերևում կամ նրանք կարող են գրանցվել ինքնուրույն։"
+  },
+  "validation": {
+    "emailInvalid": "Մուտքագրեք ճիշտ email։",
+    "passwordTooShort": "Գաղտնաբառը պետք է լինի առնվազն 4 նիշ։",
+    "nameRequired": "Նշեք անունը։",
+    "emailRequired": "Նշեք email-ը։",
+    "passwordRequired": "Նշեք գաղտնաբառը։"
+  },
+  "common": {
+    "language": "Լեզու",
+    "en": "English",
+    "ru": "Русский",
+    "hy": "Հայերեն"
+  }
+}

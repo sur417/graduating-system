@@ -1,0 +1,84 @@
+{
+  "nav": {
+    "gradingSystem": "Система оценок",
+    "login": "Вход",
+    "register": "Регистрация",
+    "logout": "Выйти",
+    "dashboard": "Панель",
+    "submit": "Отправить",
+    "submissions": "Работы",
+    "grades": "Оценки",
+    "subjects": "Предметы",
+    "grade": "Оценить"
+  },
+  "login": {
+    "title": "Вход",
+    "subtitle": "Введите email и пароль.",
+    "email": "Email",
+    "password": "Пароль",
+    "submit": "Войти",
+    "signingIn": "Вход…",
+    "noAccount": "Нет аккаунта?",
+    "registerLink": "Регистрация"
+  },
+  "register": {
+    "title": "Создать аккаунт",
+    "subtitle": "Зарегистрируйтесь как студент, преподаватель или администратор.",
+    "subtitleStudent": "Создайте свой студенческий аккаунт.",
+    "studentOnly": "Здесь могут регистрироваться только студенты. Админы и преподаватели добавляются администратором.",
+    "name": "Имя",
+    "email": "Email",
+    "password": "Пароль",
+    "role": "Роль",
+    "submit": "Зарегистрироваться",
+    "creating": "Создание…",
+    "hasAccount": "Уже есть аккаунт?",
+    "loginLink": "Войти",
+    "created": "Аккаунт создан. Можете войти.",
+    "failed": "Ошибка регистрации",
+    "useLoginIfAdmin": "Если вы админ или преподаватель — войдите с существующим аккаунтом."
+  },
+  "student": {
+    "dashboardTitle": "Панель студента",
+    "myGrades": "Мои оценки",
+    "mySubmissions": "Мои работы"
+  },
+  "admin": {
+    "dashboardTitle": "Панель администратора",
+    "dashboardSubtitle": "Управление пользователями, студентами и предметами.",
+    "users": "Пользователи",
+    "subjects": "Предметы",
+    "students": "Студенты",
+    "addStudent": "Добавить студента",
+    "newStudentName": "Имя студента",
+    "newStudentEmail": "Email студента",
+    "newStudentPassword": "Пароль",
+    "createStudent": "Добавить студента",
+    "creatingStudent": "Добавление…",
+    "studentAdded": "Студент успешно добавлен.",
+    "studentAddFailed": "Не удалось добавить студента.",
+    "emailAlreadyRegistered": "Такой email уже зарегистрирован.",
+    "newSubjectName": "Название предмета",
+    "lecturer": "Преподаватель",
+    "assignLecturer": "Назначить преподавателя (опционально)",
+    "createSubject": "Создать предмет",
+    "creatingSubject": "Создание…",
+    "subjectCreated": "Предмет создан.",
+    "noLecturer": "— Нет —",
+    "noSubjects": "Предметов пока нет. Создайте выше.",
+    "noStudents": "Студентов пока нет. Добавьте выше или они могут зарегистрироваться сами."
+  },
+  "validation": {
+    "emailInvalid": "Введите корректный email.",
+    "passwordTooShort": "Пароль должен быть не менее 4 символов.",
+    "nameRequired": "Укажите имя.",
+    "emailRequired": "Укажите email.",
+    "passwordRequired": "Укажите пароль."
+  },
+  "common": {
+    "language": "Язык",
+    "en": "English",
+    "ru": "Русский",
+    "hy": "Հայերեն"
+  }
+}

@@ -1,12 +1,13 @@
 import os
 import shutil
+import mimetypes
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.deps import get_db, require_role
-from app.core.config import UPLOAD_DIR
-from app.models import Submission, Subject, Grade
+from app.core.config import UPLOAD_DIR, ALLOWED_UPLOAD_EXTENSIONS
+from app.models import Submission, Subject, Grade, User
 
 router = APIRouter(prefix="/student", tags=["Student"])
 
@@ -23,9 +24,10 @@ def list_subjects(db: Session = Depends(get_db), user=Depends(require_role("stud
 @router.get("/grades")
 def my_grades(db: Session = Depends(get_db), user=Depends(require_role("student"))):
     items = (
-        db.query(Submission, Grade, Subject)
+        db.query(Submission, Grade, Subject, User)
         .outerjoin(Grade, Grade.submission_id == Submission.id)
         .outerjoin(Subject, Submission.subject_id == Subject.id)
+        .outerjoin(User, User.id == Grade.lecturer_id)
         .filter(Submission.student_id == user.id, Grade.id.isnot(None))
         .all()
     )
@@ -35,42 +37,73 @@ def my_grades(db: Session = Depends(get_db), user=Depends(require_role("student"
             "subject_name": subj.name if subj else None,
             "score": g.score,
             "comment": g.comment or "",
+            "graded_by": lecturer.name if lecturer else None,
         }
-        for s, g, subj in items
+        for s, g, subj, lecturer in items
     ]
+
+
+def _parse_subject_id(raw: str | None) -> int | None:
+    """Parse optional subject_id from form (may be None or empty string)."""
+    if raw is None or (isinstance(raw, str) and not raw.strip()):
+        return None
+    try:
+        return int(raw)
+    except (ValueError, TypeError):
+        return None
 
 
 @router.post("/submit")
 def submit_pdf(
     file: UploadFile = File(...),
-    subject_id: int | None = Form(None),
+    subject_id: str | None = Form(None),
     db: Session = Depends(get_db),
     user=Depends(require_role("student")),
 ):
-    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    subject_id_int = _parse_subject_id(subject_id)
 
-    if not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF files allowed")
+    upload_dir = os.path.abspath(UPLOAD_DIR)
+    os.makedirs(upload_dir, exist_ok=True)
 
-    if subject_id is not None:
-        subject = db.query(Subject).filter(Subject.id == subject_id).first()
+    if not file.filename or not file.filename.lower().endswith(ALLOWED_UPLOAD_EXTENSIONS):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Only document files allowed: {', '.join(ALLOWED_UPLOAD_EXTENSIONS)}",
+        )
+
+    if subject_id_int is not None:
+        subject = db.query(Subject).filter(Subject.id == subject_id_int).first()
         if not subject:
             raise HTTPException(status_code=400, detail="Invalid subject_id")
 
-    save_path = os.path.join(UPLOAD_DIR, f"user{user.id}_{file.filename}")
+    # Sanitize filename: keep only safe chars to avoid path issues
+    safe_name = "".join(c for c in file.filename if c.isalnum() or c in "._- ").strip() or "file"
+    save_path = os.path.join(upload_dir, f"user{user.id}_{safe_name}")
 
-    with open(save_path, "wb") as f:
-        shutil.copyfileobj(file.file, f)
+    try:
+        with open(save_path, "wb") as f:
+            shutil.copyfileobj(file.file, f)
+    except OSError as e:
+        raise HTTPException(status_code=500, detail=f"Could not save file: {e!s}")
 
     sub = Submission(
         student_id=user.id,
-        subject_id=subject_id,
+        subject_id=subject_id_int,
         status="submitted",
         file_path=save_path,
     )
-    db.add(sub)
-    db.commit()
-    db.refresh(sub)
+    try:
+        db.add(sub)
+        db.commit()
+        db.refresh(sub)
+    except Exception as e:
+        db.rollback()
+        if os.path.exists(save_path):
+            try:
+                os.remove(save_path)
+            except OSError:
+                pass
+        raise HTTPException(status_code=500, detail=f"Database error: {e!s}")
 
     return {"message": "Submitted", "submission_id": sub.id, "file_path": sub.file_path}
 
@@ -104,4 +137,10 @@ def download(submission_id: int, db: Session = Depends(get_db), user=Depends(req
     if not os.path.exists(sub.file_path):
         raise HTTPException(status_code=404, detail="File not found")
 
-    return FileResponse(sub.file_path, filename=os.path.basename(sub.file_path))
+    filename = os.path.basename(sub.file_path)
+    media_type, _ = mimetypes.guess_type(filename)
+    return FileResponse(
+        sub.file_path,
+        media_type=media_type or "application/octet-stream",
+        headers={"Content-Disposition": f'inline; filename="{filename}"'},
+    )

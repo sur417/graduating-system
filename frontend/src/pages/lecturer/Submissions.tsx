@@ -1,13 +1,24 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "../../components/Card";
-import { lecturerSubmissions } from "../../api/api";
+import { lecturerSubmissions, lecturerDownloadSubmission } from "../../api/api";
 
-type Row = { id: number; status: string; student_id: number; subject_name?: string; filename?: string };
+type Row = {
+  id: number;
+  status: string;
+  student_id: number;
+  student_name?: string;
+  subject_name?: string;
+  filename?: string;
+  score?: number | null;
+  comment?: string;
+  graded_by?: string | null;
+};
 
 export default function LecturerSubmissions() {
   const [rows, setRows] = useState<Row[]>([]);
   const [msg, setMsg] = useState("Loading…");
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
 
   useEffect(() => {
     lecturerSubmissions()
@@ -15,27 +26,81 @@ export default function LecturerSubmissions() {
         setRows(Array.isArray(data) ? data : []);
         setMsg("");
       })
-      .catch(() => {
+      .catch((e: unknown) => {
         setRows([]);
-        setMsg("Could not load submissions.");
+        const message = e instanceof Error ? e.message : "Could not load submissions.";
+        setMsg(message.startsWith("Failed to load") ? message : `Could not load submissions. ${message}`);
       });
   }, []);
+
+  async function handleDownload(r: Row) {
+    if (!r.filename) return;
+    setDownloadingId(r.id);
+    try {
+      const blob = await lecturerDownloadSubmission(r.id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = r.filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setDownloadingId(null);
+    }
+  }
+
+  async function handleOpen(r: Row) {
+    if (!r.filename) return;
+    setDownloadingId(r.id);
+    try {
+      const blob = await lecturerDownloadSubmission(r.id);
+      const url = URL.createObjectURL(blob);
+
+      const opened = window.open(url, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noreferrer";
+        a.click();
+      }
+
+      // Give the new tab time to read the object URL before revoking it.
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setDownloadingId(null);
+    }
+  }
+
+  const loadFailed = msg === "Could not load submissions.";
+  const isEmpty = !msg && rows.length === 0;
 
   return (
     <Card
       title="Submissions"
       right={<span className="badge">{rows.length} item{rows.length !== 1 ? "s" : ""}</span>}
     >
-      {msg && <p className="small">{msg}</p>}
-      <div className="tableWrap" style={{ marginTop: msg ? 8 : 0 }}>
+      {msg && <p className={loadFailed ? "err" : "small"}>{msg}</p>}
+      {isEmpty && (
+        <p className="small" style={{ marginBottom: 12 }}>
+          No uploaded submissions yet. Students&apos; uploaded work will appear here.
+        </p>
+      )}
+      <div className="tableWrap" style={{ marginTop: msg || isEmpty ? 8 : 0 }}>
         <table className="table">
           <thead>
             <tr>
               <th>ID</th>
-              <th>Student ID</th>
+              <th>Student</th>
               <th>Subject</th>
               <th>File</th>
               <th>Status</th>
+              <th>Score</th>
+              <th>Graded by</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -43,12 +108,70 @@ export default function LecturerSubmissions() {
             {rows.map((r) => (
               <tr key={r.id}>
                 <td>#{r.id}</td>
-                <td>{r.student_id}</td>
+                <td>{r.student_name ?? `#${r.student_id}`}</td>
                 <td>{r.subject_name ?? "—"}</td>
-                <td className="small">{r.filename ?? "—"}</td>
+                <td className="small">
+                  {r.filename ? (
+                    <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <span title={r.filename} style={{ maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {r.filename}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btnSm"
+                        onClick={() => handleDownload(r)}
+                        disabled={downloadingId === r.id}
+                        style={{ padding: "4px 8px", fontSize: "0.8rem", flexShrink: 0 }}
+                      >
+                        {downloadingId === r.id ? "…" : "Download"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btnSm"
+                        onClick={() => handleOpen(r)}
+                        disabled={downloadingId === r.id}
+                        style={{ padding: "4px 8px", fontSize: "0.8rem", flexShrink: 0 }}
+                      >
+                        {downloadingId === r.id ? "…" : "Open"}
+                      </button>
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </td>
                 <td>
                   <span className={r.status === "graded" ? "badge badgeSuccess" : "badge badgeMuted"}>
                     {r.status}
+                  </span>
+                </td>
+                <td>{r.score != null ? <strong>{r.score}</strong> : "—"}</td>
+                <td className="small">
+                  <span style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
+                    {r.graded_by && <span>{r.graded_by}</span>}
+                    {r.filename && (
+                      <>
+                        <span style={{ fontSize: "0.8rem", color: "var(--muted)" }}>{r.filename}</span>
+                        <button
+                          type="button"
+                          className="btn btnSm"
+                          onClick={() => handleDownload(r)}
+                          disabled={downloadingId === r.id}
+                          style={{ padding: "4px 10px", fontSize: "0.8rem" }}
+                        >
+                          {downloadingId === r.id ? "…" : "Download"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btnSm"
+                          onClick={() => handleOpen(r)}
+                          disabled={downloadingId === r.id}
+                          style={{ padding: "4px 10px", fontSize: "0.8rem" }}
+                        >
+                          {downloadingId === r.id ? "…" : "Open"}
+                        </button>
+                      </>
+                    )}
+                    {!r.graded_by && !r.filename && "—"}
                   </span>
                 </td>
                 <td>

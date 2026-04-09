@@ -160,11 +160,6 @@
     "item": "հատ",
     "items": "հատ"
   },
-  "submissionsPreview": {
-    "title": "Դիտում",
-    "close": "Փակել",
-    "hint": "Ամենահարմարն է PDF-ի և նկարների համար։ Word, Excel կամ արխիվների դեպքում օգտագործեք «Ներբեռնել»։"
-  },
   "validation": {
     "emailInvalid": "Մուտքագրեք ճիշտ email։",
     "passwordTooShort": "Գաղտնաբառը պետք է լինի առնվազն 8 նիշ։",

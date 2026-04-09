@@ -160,11 +160,6 @@
       "item": "item",
       "items": "items"
     },
-    "submissionsPreview": {
-      "title": "Preview",
-      "close": "Close",
-      "hint": "Works best for PDF and images. For Word, Excel, or archives, use Download."
-    },
     "validation": {
       "emailInvalid": "Please enter a valid email address.",
       "passwordTooShort": "Password must be at least 8 characters.",

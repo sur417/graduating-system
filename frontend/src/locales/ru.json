@@ -160,11 +160,6 @@
     "item": "шт.",
     "items": "шт."
   },
-  "submissionsPreview": {
-    "title": "Просмотр",
-    "close": "Закрыть",
-    "hint": "Лучше всего для PDF и изображений. Для Word, Excel или архивов используйте «Скачать»."
-  },
   "validation": {
     "emailInvalid": "Введите корректный email.",
     "passwordTooShort": "Пароль должен быть не менее 8 символов.",

@@ -71,6 +71,172 @@ input, button, select, textarea {
   box-shadow: var(--shadow);
 }
 
+.authCardWide {
+  max-width: 720px;
+}
+
+.registerGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  align-items: start;
+}
+
+.registerGrid .registerFullRow {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 700px) {
+  .registerGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Login page: full layout with hero and info */
+.loginPage {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+.loginHero {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.loginHeroTitle {
+  font-size: 1.85rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  background: linear-gradient(135deg, var(--text) 0%, var(--brand2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+}
+.loginHeroSub {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0;
+  line-height: 1.45;
+}
+.loginInfoBox {
+  background: linear-gradient(180deg, rgba(124, 92, 255, 0.06) 0%, rgba(45, 226, 230, 0.04) 100%);
+  border: 1px solid rgba(124, 92, 255, 0.2);
+  border-radius: var(--radius-lg);
+  padding: 20px 20px 16px;
+  margin-bottom: 24px;
+}
+.loginInfoTitle {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brand2);
+  margin: 0 0 16px;
+  text-align: center;
+}
+.loginRoles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0;
+}
+@media (max-width: 520px) {
+  .loginRoles { grid-template-columns: 1fr; }
+}
+.loginRole {
+  padding: 16px 14px;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  border: 1px solid var(--border);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.loginRole:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+.loginRoleIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+  line-height: 1;
+}
+.loginRole strong {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+}
+.loginRole span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+/* Student: cyan accent */
+.loginRoleStudent {
+  background: rgba(45, 226, 230, 0.06);
+  border-color: rgba(45, 226, 230, 0.25);
+}
+.loginRoleStudent .loginRoleIcon {
+  background: rgba(45, 226, 230, 0.2);
+  color: var(--brand2);
+}
+/* Lecturer: purple accent */
+.loginRoleLecturer {
+  background: rgba(124, 92, 255, 0.06);
+  border-color: rgba(124, 92, 255, 0.25);
+}
+.loginRoleLecturer .loginRoleIcon {
+  background: rgba(124, 92, 255, 0.2);
+  color: var(--brand);
+}
+/* Admin: green/success accent */
+.loginRoleAdmin {
+  background: rgba(52, 211, 153, 0.06);
+  border-color: rgba(52, 211, 153, 0.25);
+}
+.loginRoleAdmin .loginRoleIcon {
+  background: rgba(52, 211, 153, 0.2);
+  color: var(--success);
+}
+.loginCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  box-shadow: var(--shadow);
+}
+.loginCardTitle { font-size: 1.35rem; font-weight: 600; margin: 0 0 6px; color: var(--text); }
+.loginCardSub { color: var(--muted); font-size: 0.9rem; margin: 0 0 20px; }
+.loginNote {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--brand);
+}
+.loginDivider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+.loginRegisterLink {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.loginRegisterLink a { font-weight: 500; }
+
 /* Buttons */
 .btn {
   border: 1px solid var(--border);
@@ -101,6 +267,18 @@ input, button, select, textarea {
 }
 
 .btnSm { padding: 6px 12px; font-size: 0.875rem; }
+
+.btnLink {
+  background: none;
+  border: none;
+  color: var(--brand);
+  cursor: pointer;
+  padding: 0;
+  font-size: inherit;
+  text-decoration: underline;
+}
+.btnLink:hover { opacity: 0.9; }
+.btnLink:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* Form */
 .input, select.input {

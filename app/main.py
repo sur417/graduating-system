@@ -1,29 +1,47 @@
+# =============================================================================
+# main.py — FastAPI հիմնական ծրագիր, CORS, middleware, router-ների միացում
+# =============================================================================
+
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.database import Base, engine, SessionLocal
+# DB և config
+from app.database import (
+    Base,
+    engine,
+    SessionLocal,
+    ensure_submissions_subject_id,
+    ensure_faculty_department_columns,
+    ensure_user_registration_extras,
+)
 from app.core.config import CORS_ORIGINS, UPLOAD_DIR, ADMIN_EMAIL, ADMIN_PASSWORD
 from app.models import User
 from app.core.security import hash_password
 
+# Router-ներ (auth, student, lecturer, admin, committee)
 from app.routers.auth import router as auth_router
 from app.routers.student import router as student_router
 from app.routers.lecturer import router as lecturer_router
 from app.routers.admin import router as admin_router
+from app.routers.committee import router as committee_router
 
+# FastAPI app instance
 app = FastAPI(title="Graduating System", version="1.0.0")
 
-# create DB tables
+# Ստեղծել DB աղյուսակները (create_all), ապա migration-ներ՝ subject_id, faculty_id, department_id
 Base.metadata.create_all(bind=engine)
+ensure_submissions_subject_id()
+ensure_faculty_department_columns()
+ensure_user_registration_extras()
 
-# ensure uploads folder
+# Uploads պանակի առկայության ապահովում
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 def ensure_first_admin():
-    """Create one admin user on startup if none exists; or sync password if admin email matches .env."""
+    """Ստեղծում է մեկ admin օգտատիրոջ եթե չկա; կամ .env-ի password-ը sync անում եթե email-ը համընկնում է."""
     if not ADMIN_EMAIL or not ADMIN_PASSWORD:
         return
     email_lower = ADMIN_EMAIL.lower().strip()
@@ -31,7 +49,7 @@ def ensure_first_admin():
     try:
         existing_admin = db.query(User).filter(User.role == "admin").first()
         if existing_admin:
-            # If the only admin has the same email as .env, update password so .env always wins
+            # Եթե admin-ի email-ը նույնն է ինչ .env-ում — թարմացնել password (.env-ը գերակա)
             if existing_admin.email == email_lower:
                 existing_admin.hashed_password = hash_password(ADMIN_PASSWORD)
                 db.commit()
@@ -39,6 +57,7 @@ def ensure_first_admin():
         existing_email = db.query(User).filter(User.email == email_lower).first()
         if existing_email:
             return
+        # Նոր admin օգտատեր
         admin = User(
             name="Admin",
             email=email_lower,
@@ -53,7 +72,7 @@ def ensure_first_admin():
 
 ensure_first_admin()
 
-# Security headers (add before CORS so they apply to all responses)
+# Security headers — բոլոր response-ներին ավելացնել X-Content-Type-Options, X-Frame-Options և այլն
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         response = await call_next(request)
@@ -65,7 +84,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 app.add_middleware(SecurityHeadersMiddleware)
 
-# CORS: allow only configured origins (add your URLs in .env CORS_ORIGINS)
+# CORS — թույլատրված origin-ներ (.env CORS_ORIGINS), credentials, methods, headers
 _origins = [o.strip() for o in CORS_ORIGINS if o.strip()]
 app.add_middleware(
     CORSMiddleware,
@@ -75,11 +94,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Router-ների միացում
 app.include_router(auth_router)
 app.include_router(student_router)
 app.include_router(lecturer_router)
 app.include_router(admin_router)
+app.include_router(committee_router)
+
 
 @app.get("/")
 def root():
-        return "Hello from backend"
+    """Արմատ endpoint — backend-ի առկայության ստուգում."""
+    return "Hello from backend"

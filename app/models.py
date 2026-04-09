@@ -1,8 +1,29 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Text
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Text, Boolean
 from sqlalchemy.orm import relationship
 from datetime import datetime
 
 from app.database import Base
+
+
+class Faculty(Base):
+    __tablename__ = "faculties"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(200), nullable=False)
+
+    departments = relationship("Department", back_populates="faculty")
+
+
+class Department(Base):
+    __tablename__ = "departments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(200), nullable=False)
+    faculty_id = Column(Integer, ForeignKey("faculties.id"), nullable=False)
+
+    faculty = relationship("Faculty", back_populates="departments")
+    subjects = relationship("Subject", back_populates="department")
+
 
 class User(Base):
     __tablename__ = "users"
@@ -11,7 +32,14 @@ class User(Base):
     name = Column(String(200), nullable=False)
     email = Column(String(255), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
-    role = Column(String(50), nullable=False)  # student | lecturer | admin
+    role = Column(String(50), nullable=False)  # student | lecturer | admin | committee
+
+    faculty_id = Column(Integer, ForeignKey("faculties.id"), nullable=True)
+    department_id = Column(Integer, ForeignKey("departments.id"), nullable=True)
+
+    email_verified = Column(Boolean, nullable=False, default=True)
+    phone = Column(String(50), nullable=True)
+    group_code = Column(String(100), nullable=True)
 
     submissions = relationship("Submission", back_populates="student", foreign_keys="Submission.student_id")
     grades_given = relationship("Grade", back_populates="lecturer", foreign_keys="Grade.lecturer_id")
@@ -24,8 +52,10 @@ class Subject(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(200), nullable=False)
     lecturer_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    department_id = Column(Integer, ForeignKey("departments.id"), nullable=True)
 
     lecturer = relationship("User", back_populates="subjects_taught", foreign_keys=[lecturer_id])
+    department = relationship("Department", back_populates="subjects")
     submissions = relationship("Submission", back_populates="subject")
 
 
@@ -53,7 +83,7 @@ class Grade(Base):
 
     score = Column(Integer, nullable=False)
     comment = Column(Text, default="")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column("graded_at", DateTime, default=datetime.utcnow)  # DB column is graded_at
 
     submission = relationship("Submission", back_populates="grade")
     lecturer = relationship("User", back_populates="grades_given", foreign_keys=[lecturer_id])

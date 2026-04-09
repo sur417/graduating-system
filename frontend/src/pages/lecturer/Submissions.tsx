@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Card from "../../components/Card";
 import { lecturerSubmissions, lecturerDownloadSubmission } from "../../api/api";
 
@@ -20,6 +21,7 @@ function isLikelyImageFilename(name: string) {
 }
 
 export default function LecturerSubmissions() {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<Row[]>([]);
   const [msg, setMsg] = useState("Loading…");
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
@@ -112,17 +114,17 @@ export default function LecturerSubmissions() {
         <div className="cardPanel" style={{ marginTop: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <div>
-              <strong>Preview</strong>
+              <strong>{t("submissionsPreview.title")}</strong>
               <span className="small" style={{ marginLeft: 8, color: "var(--muted)" }} title={previewName}>
                 {previewName}
               </span>
             </div>
             <button type="button" className="btn btnSm" onClick={closePreview}>
-              Close
+              {t("submissionsPreview.close")}
             </button>
           </div>
           <p className="small" style={{ marginTop: 8, marginBottom: 0, color: "var(--muted)" }}>
-            Works best for PDF and images. For Word, Excel, or archives, use Download.
+            {t("submissionsPreview.hint")}
           </p>
           <div
             style={{

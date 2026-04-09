@@ -113,17 +113,17 @@ export default function CommitteeSubmissions() {
         <div className="cardPanel" style={{ marginTop: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <div>
-              <strong>{t("committee.preview")}</strong>
+              <strong>{t("submissionsPreview.title")}</strong>
               <span className="small" style={{ marginLeft: 8, color: "var(--muted)" }} title={previewName}>
                 {previewName}
               </span>
             </div>
             <button type="button" className="btn btnSm" onClick={closePreview}>
-              {t("committee.closePreview")}
+              {t("submissionsPreview.close")}
             </button>
           </div>
           <p className="small" style={{ marginTop: 8, marginBottom: 0, color: "var(--muted)" }}>
-            {t("committee.previewHint")}
+            {t("submissionsPreview.hint")}
           </p>
           <div
             style={{

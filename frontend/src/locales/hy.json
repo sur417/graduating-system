@@ -156,12 +156,14 @@
     "action": "Գործողություն",
     "download": "Ներբեռնել",
     "open": "Բացել",
-    "preview": "Դիտում",
-    "closePreview": "Փակել",
-    "previewHint": "Ամենահարմարն է PDF-ի և նկարների համար։ Word, Excel կամ արխիվների դեպքում օգտագործեք «Ներբեռնել»։",
     "noSubmissions": "Ներկայացումներ դեռ չկան։",
     "item": "հատ",
     "items": "հատ"
+  },
+  "submissionsPreview": {
+    "title": "Դիտում",
+    "close": "Փակել",
+    "hint": "Ամենահարմարն է PDF-ի և նկարների համար։ Word, Excel կամ արխիվների դեպքում օգտագործեք «Ներբեռնել»։"
   },
   "validation": {
     "emailInvalid": "Մուտքագրեք ճիշտ email։",

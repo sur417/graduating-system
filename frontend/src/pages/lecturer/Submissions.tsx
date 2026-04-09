@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "../../components/Card";
 import { lecturerSubmissions, lecturerDownloadSubmission } from "../../api/api";
@@ -15,10 +15,27 @@ type Row = {
   graded_by?: string | null;
 };
 
+function isLikelyImageFilename(name: string) {
+  return /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(name);
+}
+
 export default function LecturerSubmissions() {
   const [rows, setRows] = useState<Row[]>([]);
   const [msg, setMsg] = useState("Loading…");
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewName, setPreviewName] = useState("");
+  const previewUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    previewUrlRef.current = previewUrl;
+  }, [previewUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     lecturerSubmissions()
@@ -51,24 +68,25 @@ export default function LecturerSubmissions() {
     }
   }
 
+  function closePreview() {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+    setPreviewUrl(null);
+    setPreviewName("");
+  }
+
   async function handleOpen(r: Row) {
     if (!r.filename) return;
     setDownloadingId(r.id);
     try {
       const blob = await lecturerDownloadSubmission(r.id);
       const url = URL.createObjectURL(blob);
-
-      const opened = window.open(url, "_blank", "noopener,noreferrer");
-      if (!opened) {
-        const a = document.createElement("a");
-        a.href = url;
-        a.target = "_blank";
-        a.rel = "noreferrer";
-        a.click();
-      }
-
-      // Give the new tab time to read the object URL before revoking it.
-      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = url;
+      setPreviewUrl(url);
+      setPreviewName(r.filename);
     } catch (e) {
       console.error(e);
     } finally {
@@ -90,6 +108,42 @@ export default function LecturerSubmissions() {
           No uploaded submissions yet. Students&apos; uploaded work will appear here.
         </p>
       )}
+      {previewUrl && (
+        <div className="cardPanel" style={{ marginTop: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <div>
+              <strong>Preview</strong>
+              <span className="small" style={{ marginLeft: 8, color: "var(--muted)" }} title={previewName}>
+                {previewName}
+              </span>
+            </div>
+            <button type="button" className="btn btnSm" onClick={closePreview}>
+              Close
+            </button>
+          </div>
+          <p className="small" style={{ marginTop: 8, marginBottom: 0, color: "var(--muted)" }}>
+            Works best for PDF and images. For Word, Excel, or archives, use Download.
+          </p>
+          <div
+            style={{
+              marginTop: 12,
+              minHeight: 420,
+              maxHeight: "70vh",
+              borderRadius: "var(--radius)",
+              overflow: "hidden",
+              border: "1px solid var(--border)",
+              background: "var(--surface2)",
+            }}
+          >
+            {isLikelyImageFilename(previewName) ? (
+              <img src={previewUrl} alt={previewName} style={{ width: "100%", maxHeight: "70vh", objectFit: "contain", display: "block" }} />
+            ) : (
+              <iframe title={previewName} src={previewUrl} style={{ width: "100%", height: "min(70vh, 640px)", border: "none", display: "block" }} />
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="tableWrap" style={{ marginTop: msg || isEmpty ? 8 : 0 }}>
         <table className="table">
           <thead>

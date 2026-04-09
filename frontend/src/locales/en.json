@@ -156,6 +156,9 @@
       "action": "Action",
       "download": "Download",
       "open": "Open",
+      "preview": "Preview",
+      "closePreview": "Close",
+      "previewHint": "Works best for PDF and images. For Word, Excel, or archives, use Download.",
       "noSubmissions": "No submissions yet.",
       "item": "item",
       "items": "items"

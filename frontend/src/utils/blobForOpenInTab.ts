@@ -34,20 +34,42 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
+function errorMessage(e: unknown): string {
+  if (e instanceof Error && e.message) return e.message;
+  return "Could not open file.";
+}
+
+function showErrorPage(w: Window, message: string) {
+  const safe = escapeHtml(message);
+  try {
+    const d = w.document;
+    d.open();
+    d.write(
+      "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Error</title></head>" +
+        "<body style=\"font-family:system-ui,sans-serif;padding:1rem;margin:0\">" +
+        "<p style=\"color:#c44;max-width:42rem;word-break:break-word\">" +
+        safe +
+        "</p></body></html>"
+    );
+    d.close();
+  } catch {
+    try {
+      w.document.body.innerHTML =
+        "<p style=\"font-family:system-ui,sans-serif;padding:1rem;color:#c44\">" + safe + "</p>";
+    } catch {
+      // ignore
+    }
+  }
+}
+
 /**
  * Open file in a new browser tab after async download.
  * Opens `about:blank` synchronously (user gesture) so the popup is not blocked.
- * After the blob is ready, loads it via an iframe inside the new window — assigning
- * `window.location` to a blob URL often fails or sticks on "Loading" after `document.write`.
+ * Prefers an iframe for PDF/images; falls back to navigating the tab to the blob URL.
  */
 export async function openBlobInNewTab(loadBlob: () => Promise<Blob>, filename: string): Promise<void> {
   const w = window.open("about:blank", "_blank");
   if (w) {
-    try {
-      w.opener = null;
-    } catch {
-      // ignore if not assignable
-    }
     try {
       const doc = w.document;
       doc.open();
@@ -69,21 +91,45 @@ export async function openBlobInNewTab(loadBlob: () => Promise<Blob>, filename: 
 
     if (w && !w.closed) {
       const safeTitle = escapeHtml(filename);
-      const doc = w.document;
-      doc.open();
-      doc.write(
-        "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" +
-          safeTitle +
-          "</title>" +
-          "<style>html,body{margin:0;height:100%;overflow:hidden}" +
-          "iframe{border:0;width:100%;height:100vh;display:block}</style></head><body>" +
-          '<iframe src="' +
-          objectUrl.replace(/"/g, "") +
-          '" title="' +
-          safeTitle +
-          '"></iframe></body></html>'
-      );
-      doc.close();
+      const src = objectUrl.replace(/"/g, "");
+
+      let usedIframe = false;
+      try {
+        const doc = w.document;
+        doc.open();
+        doc.write(
+          "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" +
+            safeTitle +
+            "</title>" +
+            "<style>html,body{margin:0;height:100%;overflow:hidden}" +
+            "iframe{border:0;width:100%;height:100vh;display:block}</style></head><body>" +
+            '<iframe src="' +
+            src +
+            '" title="' +
+            safeTitle +
+            '"></iframe></body></html>'
+        );
+        doc.close();
+        usedIframe = true;
+      } catch {
+        usedIframe = false;
+      }
+
+      if (!usedIframe) {
+        try {
+          w.location.replace(objectUrl);
+        } catch {
+          URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+          throw new Error("Could not display the file in this browser tab.");
+        }
+      }
+
+      try {
+        w.opener = null;
+      } catch {
+        // ignore
+      }
     } else {
       const a = document.createElement("a");
       a.href = objectUrl;
@@ -92,18 +138,15 @@ export async function openBlobInNewTab(loadBlob: () => Promise<Blob>, filename: 
       a.click();
     }
 
-    window.setTimeout(() => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    }, REVOKE_MS);
+    if (objectUrl) {
+      const urlToRevoke = objectUrl;
+      window.setTimeout(() => URL.revokeObjectURL(urlToRevoke), REVOKE_MS);
+    }
   } catch (e) {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
+    const msg = errorMessage(e);
     if (w && !w.closed) {
-      try {
-        w.document.body.innerHTML =
-          "<p style=\"font-family:system-ui,sans-serif;padding:1rem;color:#c44\">Could not open file.</p>";
-      } catch {
-        // ignore
-      }
+      showErrorPage(w, msg);
     }
     throw e;
   }

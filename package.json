@@ -1,0 +1,12 @@
+{
+  "name": "grading_system",
+  "private": true,
+  "description": "Root workspace; run frontend from ./frontend",
+  "scripts": {
+    "dev": "cd frontend && npm run dev",
+    "dev:all": "npx --yes concurrently -k -n api,web -c blue,magenta \"npm run backend\" \"cd frontend && npm run dev\"",
+    "build": "cd frontend && npm run build",
+    "stop": "cd frontend && npm run stop",
+    "backend": "python -m uvicorn app.main:app --reload --port 8000"
+  }
+}

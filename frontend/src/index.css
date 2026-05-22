@@ -1,15 +1,15 @@
 :root {
-  --bg: #0b1220;
-  --panel: #0f1a33;
-  --card: #101f3d;
-  --card-hover: #152547;
-  --text: #e8eefc;
-  --muted: #b6c2e2;
-  --border: rgba(255,255,255,.08);
-  --brand: #7c5cff;
-  --brand2: #2de2e6;
-  --danger: #ff4d6d;
-  --success: #34d399;
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --card: #ffffff;
+  --card-hover: #f3f4f6;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: rgba(17, 24, 39, 0.12);
+  --brand: #5b45d6;
+  --brand2: #0ea5b7;
+  --danger: #dc2626;
+  --success: #059669;
   --radius: 12px;
   --radius-lg: 16px;
   --shadow: 0 4px 24px rgba(0,0,0,.25);
@@ -22,8 +22,8 @@ body {
   min-height: 100vh;
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   color: var(--text);
-  background: radial-gradient(1200px 600px at 20% 0%, rgba(124,92,255,.2), transparent 55%),
-              radial-gradient(900px 500px at 85% 15%, rgba(45,226,230,.12), transparent 50%),
+  background: radial-gradient(1200px 600px at 20% 0%, rgba(91,69,214,.12), transparent 55%),
+              radial-gradient(900px 500px at 85% 15%, rgba(14,165,183,.08), transparent 50%),
               var(--bg);
 }
 
@@ -286,14 +286,14 @@ input, button, select, textarea {
   padding: 12px 14px;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  background: rgba(255,255,255,.04);
+  background: #ffffff;
   color: var(--text);
   outline: none;
   transition: border-color .15s;
 }
 .input:focus, select.input:focus {
   border-color: rgba(124,92,255,.6);
-  background: rgba(255,255,255,.06);
+  background: #ffffff;
 }
 .input::placeholder { color: var(--muted); }
 
@@ -321,7 +321,78 @@ label.formLabel {
   font-weight: 500;
 }
 .badgeSuccess { background: rgba(52,211,153,.15); border-color: rgba(52,211,153,.35); color: var(--success); }
+.badgeDanger { background: rgba(255,77,109,.12); border-color: rgba(255,77,109,.4); color: var(--danger); }
 .badgeMuted { color: var(--muted); }
+
+/* Committee tokosavorum layout */
+.committeeTokosSubmission {
+  margin-bottom: 24px;
+  background: linear-gradient(180deg, rgba(255,255,255,.04) 0%, transparent 32%), var(--card);
+  border-color: rgba(255,255,255,.1);
+}
+.committeeTokosHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.committeeTokosTitleRow {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.committeeTokosMetaLabel {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.8rem;
+  margin-right: 6px;
+}
+.committeeTokosSubjectRow {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.committeeTokosMilestoneGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+@media (max-width: 900px) {
+  .committeeTokosMilestoneGrid { grid-template-columns: 1fr; }
+}
+.committeeTokosMilestoneCard {
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  min-height: 136px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--panel);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+.committeeTokosMilestoneList {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+  max-height: 168px;
+  overflow: auto;
+}
+.committeeTokosActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 22px;
+  padding: 18px 20px;
+  border-radius: var(--radius);
+  background: rgba(17, 24, 39, .03);
+  border: 1px solid var(--border);
+}
 
 /* Table */
 .tableWrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: var(--card); }
@@ -342,10 +413,177 @@ label.formLabel {
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: .04em;
-  background: rgba(0,0,0,.2);
+  background: rgba(17, 24, 39, .06);
 }
 .table tbody tr:last-child td { border-bottom: none; }
 .table tbody tr:hover td { background: rgba(255,255,255,.03); }
+
+/* Student grades rubric table (tokosavorum 1 / 2 / average / defense / final) */
+.table.gradesRubricTable thead th {
+  background: linear-gradient(180deg, rgba(212, 175, 55, .22), rgba(160, 120, 40, .12));
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(212, 175, 55, .35);
+}
+.table.gradesRubricTable .gradesNumCol {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.table.gradesRubricTable tbody tr.gradesRubricNoteRow td {
+  background: rgba(17, 24, 39, .04);
+  border-bottom: 1px solid var(--border);
+}
+.table.gradesRubricTable tbody tr.gradesRubricNoteRow:last-child td {
+  border-bottom: none;
+}
+
+/* Grades: chronological timeline (per submission) */
+.gradesTimelineWrap td {
+  background: rgba(17, 24, 39, 0.04);
+  vertical-align: top;
+  padding: 20px 22px !important;
+}
+.gradesTimeline {
+  position: relative;
+  margin-left: 8px;
+  padding-left: 26px;
+}
+.gradesTimeline::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.55), rgba(124, 92, 255, 0.45));
+}
+.gradesTimelineTitle {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 0 0 16px;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+.gradesTimelineStep {
+  position: relative;
+  padding: 12px 14px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  transition: box-shadow .15s, transform .15s, border-color .15s;
+}
+.gradesTimelineStep:hover {
+  border-color: rgba(124, 92, 255, 0.4);
+  box-shadow: 0 4px 16px rgba(15, 26, 51, 0.18);
+}
+.gradesTimelineStep:last-child {
+  margin-bottom: 0;
+}
+.gradesTimelineStep.isDefense {
+  border-left: 3px solid #2dba78;
+}
+.gradesTimelineStep.isReview {
+  border-left: 3px solid #d4af37;
+}
+.gradesTimelineStep.isEdited {
+  background:
+    linear-gradient(180deg, rgba(124, 92, 255, 0.05), transparent) var(--panel);
+}
+.gradesTimelineDot {
+  position: absolute;
+  left: -27px;
+  top: 18px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e8c547, #9a7320);
+  box-shadow:
+    0 0 0 3px rgba(15, 26, 51, 0.95),
+    0 0 0 5px rgba(212, 175, 55, 0.25);
+}
+.gradesTimelineStep.isDefense .gradesTimelineDot {
+  background: linear-gradient(135deg, #4ee19c, #1a8a52);
+  box-shadow:
+    0 0 0 3px rgba(15, 26, 51, 0.95),
+    0 0 0 5px rgba(45, 186, 120, 0.25);
+}
+.gradesTimelineMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+.gradesTimelineMeta time {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.gradesTimelineScoreRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.gradesTimelineScoreBig {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.gradesTimelineComment {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed var(--border);
+  color: var(--text);
+}
+.gradesTimelineStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.gradesTimelineStat {
+  flex: 1 1 160px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(124, 92, 255, 0.08);
+  border: 1px solid rgba(124, 92, 255, 0.2);
+  font-size: 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.gradesTimelineStat strong {
+  font-variant-numeric: tabular-nums;
+}
+.gradesTimelineStat.isFinal {
+  background: rgba(45, 186, 120, 0.1);
+  border-color: rgba(45, 186, 120, 0.3);
+}
+.gradesTimelineScores {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.gradesTimelineEditedBadge {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(124, 92, 255, 0.15);
+  color: var(--brand2, #7c5cff);
+  border: 1px solid rgba(124, 92, 255, 0.35);
+  letter-spacing: 0.02em;
+}
 
 .small { color: var(--muted); font-size: 0.8rem; }
 .err { color: var(--danger); }

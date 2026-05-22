@@ -4,12 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "dev:network": "vite --host",
+    "dev": "node scripts/dev.mjs",
+    "dev:network": "node scripts/dev.mjs -- --host",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "preview:network": "vite preview --host"
+    "preview:network": "vite preview --host",
+    "stop": "npx --yes kill-port 5173 5174"
   },
   "dependencies": {
     "i18next": "^25.8.0",

@@ -8,6 +8,21 @@ const LANGUAGES = [
   { code: "hy", labelKey: "common.hy" },
 ] as const;
 
+function navRoleLabel(role: string | null, t: (key: string) => string): string {
+  switch (role) {
+    case "student":
+      return t("nav.roleStudent");
+    case "lecturer":
+      return t("nav.roleLecturer");
+    case "admin":
+      return t("nav.roleAdmin");
+    case "committee":
+      return t("nav.roleCommittee");
+    default:
+      return role ?? "";
+  }
+}
+
 export default function Navbar() {
   const { t, i18n } = useTranslation();
   const nav = useNavigate();
@@ -65,6 +80,7 @@ export default function Navbar() {
                   <Link to="/student/submissions" className={isActive("/student/submissions") ? "active" : ""}>{t("nav.submissions")}</Link>
                   <Link to="/student/grades" className={isActive("/student/grades") ? "active" : ""}>{t("nav.grades")}</Link>
                   <Link to="/student/subjects" className={isActive("/student/subjects") ? "active" : ""}>{t("nav.subjects")}</Link>
+                  <Link to="/student/chat" className={isActive("/student/chat") ? "active" : ""}>{t("nav.chat")}</Link>
                 </>
               )}
               {role === "lecturer" && (
@@ -72,6 +88,7 @@ export default function Navbar() {
                   <Link to="/lecturer" className={isActive("/lecturer") && location.pathname === "/lecturer" ? "active" : ""}>{t("nav.dashboard")}</Link>
                   <Link to="/lecturer/submissions" className={isActive("/lecturer/submissions") ? "active" : ""}>{t("nav.submissions")}</Link>
                   <Link to="/lecturer/grade" className={isActive("/lecturer/grade") ? "active" : ""}>{t("nav.grade")}</Link>
+                  <Link to="/lecturer/chat" className={isActive("/lecturer/chat") ? "active" : ""}>{t("nav.chat")}</Link>
                 </>
               )}
               {role === "admin" && (
@@ -79,7 +96,14 @@ export default function Navbar() {
                   <Link to="/admin" className={isActive("/admin") && location.pathname === "/admin" ? "active" : ""}>{t("nav.dashboard")}</Link>
                 </>
               )}
-              <span className="badge" style={{ marginLeft: 8 }}>{role}</span>
+              {role === "committee" && (
+                <>
+                  <Link to="/committee" className={isActive("/committee") && location.pathname === "/committee" ? "active" : ""}>{t("nav.dashboard")}</Link>
+                  <Link to="/committee/submissions" className={isActive("/committee/submissions") ? "active" : ""}>{t("nav.submissions")}</Link>
+                  <Link to="/committee/tokosavorum" className={isActive("/committee/tokosavorum") ? "active" : ""}>{t("nav.committeeTokosavorum")}</Link>
+                </>
+              )}
+              <span className="badge" style={{ marginLeft: 8 }}>{navRoleLabel(role, t)}</span>
               <button
                 type="button"
                 className="btn btnSm btnDanger"

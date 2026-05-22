@@ -24,7 +24,8 @@ export function blobForOpenInTab(blob: Blob, filename: string): Blob {
   return t ? new Blob([blob], { type: t }) : blob;
 }
 
-const REVOKE_MS = 120_000;
+/** Long enough for large PDFs to load before revoking the blob URL. */
+const REVOKE_MS = 300_000;
 
 function escapeHtml(s: string): string {
   return s
@@ -34,9 +35,18 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
+function escapeAttr(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+}
+
 function errorMessage(e: unknown): string {
   if (e instanceof Error && e.message) return e.message;
   return "Could not open file.";
+}
+
+/** Browsers rarely preview these inline; a bare blob tab looks empty — show a short page with a download link. */
+function isDownloadOnlyExtension(filename: string): boolean {
+  return /\.(docx?|xls|xlsx|ppt|pptx|zip|rar|7z)$/i.test(filename);
 }
 
 function showErrorPage(w: Window, message: string) {
@@ -65,63 +75,72 @@ function showErrorPage(w: Window, message: string) {
 /**
  * Open file in a new browser tab after async download.
  * Opens `about:blank` synchronously (user gesture) so the popup is not blocked.
- * Prefers an iframe for PDF/images; falls back to navigating the tab to the blob URL.
+ * Does not write a "Loading" document first — that breaks navigating the tab to a blob URL in Chrome.
+ * Navigates the whole tab to the blob URL (built-in PDF viewer, images, etc.); iframe only as fallback.
  */
 export async function openBlobInNewTab(loadBlob: () => Promise<Blob>, filename: string): Promise<void> {
   const w = window.open("about:blank", "_blank");
-  if (w) {
-    try {
-      const doc = w.document;
-      doc.open();
-      doc.write(
-        "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>…</title></head>" +
-          "<body style=\"font-family:system-ui,sans-serif;padding:1rem;margin:0\"><p>Loading…</p></body></html>"
-      );
-      doc.close();
-    } catch {
-      // ignore
-    }
-  }
 
   let objectUrl: string | null = null;
   try {
     const raw = await loadBlob();
+    if (raw.size === 0) {
+      throw new Error("The file is empty (0 bytes).");
+    }
     const blob = blobForOpenInTab(raw, filename);
     objectUrl = URL.createObjectURL(blob);
 
     if (w && !w.closed) {
       const safeTitle = escapeHtml(filename);
-      const src = objectUrl.replace(/"/g, "");
+      const srcAttr = objectUrl.replace(/"/g, "");
+      const downloadAttr = escapeAttr(filename);
 
-      let usedIframe = false;
-      try {
+      if (isDownloadOnlyExtension(filename)) {
         const doc = w.document;
         doc.open();
         doc.write(
           "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" +
             safeTitle +
-            "</title>" +
-            "<style>html,body{margin:0;height:100%;overflow:hidden}" +
-            "iframe{border:0;width:100%;height:100vh;display:block}</style></head><body>" +
-            '<iframe src="' +
-            src +
-            '" title="' +
-            safeTitle +
-            '"></iframe></body></html>'
+            "</title></head><body style=\"font-family:system-ui,sans-serif;padding:1.25rem;line-height:1.5;max-width:40rem\">" +
+            "<p>This file type cannot be previewed in the browser. Use <strong>Download</strong> on the submissions page, or save from the link below.</p>" +
+            "<p><a href=\"" +
+            srcAttr +
+            "\" download=\"" +
+            downloadAttr +
+            "\" style=\"color:#06c\">Save file</a></p></body></html>"
         );
         doc.close();
-        usedIframe = true;
-      } catch {
-        usedIframe = false;
-      }
-
-      if (!usedIframe) {
+      } else {
+        let ok = false;
         try {
           w.location.replace(objectUrl);
+          ok = true;
         } catch {
-          URL.revokeObjectURL(objectUrl);
-          objectUrl = null;
-          throw new Error("Could not display the file in this browser tab.");
+          ok = false;
+        }
+
+        if (!ok) {
+          try {
+            const doc = w.document;
+            doc.open();
+            doc.write(
+              "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" +
+                safeTitle +
+                "</title>" +
+                "<style>html,body{margin:0;height:100%;overflow:hidden}" +
+                "iframe{border:0;width:100%;height:100vh;display:block}</style></head><body>" +
+                '<iframe src="' +
+                srcAttr +
+                '" title="' +
+                safeTitle +
+                '"></iframe></body></html>'
+            );
+            doc.close();
+          } catch {
+            URL.revokeObjectURL(objectUrl);
+            objectUrl = null;
+            throw new Error("Could not display the file in this browser tab.");
+          }
         }
       }
 

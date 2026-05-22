@@ -1,7 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { registerApi, verifyOtpApi, resendOtpApi } from "../api/api";
+import {
+  registerApi,
+  verifyOtpApi,
+  resendOtpApi,
+  registrationFaculties,
+  registrationDepartments,
+  registrationStudentGroups,
+} from "../api/api";
 import { setAuth } from "../auth/auth";
 
 const EMAIL_RE = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
@@ -38,7 +45,12 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [phone, setPhone] = useState("");
-  const [group, setGroup] = useState("");
+  const [faculties, setFaculties] = useState<{ id: number; name: string }[]>([]);
+  const [departments, setDepartments] = useState<{ id: number; name: string; faculty_id: number }[]>([]);
+  const [groups, setGroups] = useState<{ id: number; code: string; department_id: number }[]>([]);
+  const [facultyId, setFacultyId] = useState<number | "">("");
+  const [departmentId, setDepartmentId] = useState<number | "">("");
+  const [groupId, setGroupId] = useState<number | "">("");
 
   const [emailForOtp, setEmailForOtp] = useState("");
   const [emailMasked, setEmailMasked] = useState("");
@@ -63,6 +75,44 @@ export default function Register() {
   useEffect(() => {
     if (step === "otp") focusField(refOtp);
   }, [step]);
+
+  useEffect(() => {
+    registrationFaculties()
+      .then((data: unknown) => setFaculties(Array.isArray(data) ? (data as { id: number; name: string }[]) : []))
+      .catch(() => setFaculties([]));
+  }, []);
+
+  useEffect(() => {
+    if (facultyId === "") {
+      setDepartments([]);
+      setDepartmentId("");
+      setGroups([]);
+      setGroupId("");
+      return;
+    }
+    registrationDepartments(facultyId)
+      .then((data: unknown) =>
+        setDepartments(Array.isArray(data) ? (data as { id: number; name: string; faculty_id: number }[]) : [])
+      )
+      .catch(() => setDepartments([]));
+    setDepartmentId("");
+    setGroups([]);
+    setGroupId("");
+  }, [facultyId]);
+
+  useEffect(() => {
+    if (departmentId === "") {
+      setGroups([]);
+      setGroupId("");
+      return;
+    }
+    registrationStudentGroups(departmentId)
+      .then((data: unknown) =>
+        setGroups(Array.isArray(data) ? (data as { id: number; code: string; department_id: number }[]) : [])
+      )
+      .catch(() => setGroups([]));
+    setGroupId("");
+  }, [departmentId]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -105,12 +155,16 @@ export default function Register() {
       focusField(refConfirm);
       return;
     }
+    if (groupId === "") {
+      setMsg(t("register.groupRequired"));
+      return;
+    }
 
     setLoading(true);
     try {
       const data = await registerApi(fullName, trimmedEmail, password, {
         phone: phone.trim() || undefined,
-        group_code: group.trim() || undefined,
+        group_id: groupId,
       });
 
       if ("requires_otp" in data && data.requires_otp) {
@@ -277,18 +331,57 @@ export default function Register() {
                 />
               </div>
               <div className="formGroup">
+                <label className="formLabel" htmlFor="reg-faculty">
+                  {t("admin.faculty")}
+                </label>
+                <select
+                  id="reg-faculty"
+                  className="input"
+                  value={facultyId}
+                  onChange={(e) => setFacultyId(e.target.value === "" ? "" : Number(e.target.value))}
+                  required
+                >
+                  <option value="">{t("admin.selectFaculty")}</option>
+                  {faculties.map((f) => (
+                    <option key={f.id} value={f.id}>{f.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="formGroup">
+                <label className="formLabel" htmlFor="reg-department">
+                  {t("admin.department")}
+                </label>
+                <select
+                  id="reg-department"
+                  className="input"
+                  value={departmentId}
+                  disabled={facultyId === ""}
+                  onChange={(e) => setDepartmentId(e.target.value === "" ? "" : Number(e.target.value))}
+                  required
+                >
+                  <option value="">{t("admin.selectDepartment")}</option>
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="formGroup">
                 <label className="formLabel" htmlFor="reg-group">
                   {t("register.group")}
                 </label>
-                <input
+                <select
                   id="reg-group"
-                  type="text"
                   className="input"
-                  placeholder={t("register.placeholderGroup")}
-                  value={group}
-                  onChange={(e) => setGroup(e.target.value)}
-                  maxLength={100}
-                />
+                  value={groupId}
+                  disabled={departmentId === ""}
+                  onChange={(e) => setGroupId(e.target.value === "" ? "" : Number(e.target.value))}
+                  required
+                >
+                  <option value="">{t("admin.selectGroup")}</option>
+                  {groups.map((g) => (
+                    <option key={g.id} value={g.id}>{g.code}</option>
+                  ))}
+                </select>
               </div>
 
               <div className="formGroup">

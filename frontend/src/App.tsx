@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
 import Unauthorized from "./pages/Unauthorized";
 import ProtectedRoute from "./auth/ProtectedRoute";
 
@@ -16,6 +17,10 @@ import Submissions from "./pages/lecturer/Submissions";
 import GradeSubmission from "./pages/lecturer/GradeSubmission";
 
 import AdminDashboard from "./pages/admin/Dashboard";
+import CommitteeDashboard from "./pages/committee/Dashboard";
+import CommitteeSubmissions from "./pages/committee/Submissions";
+import CommitteeTokosavorum from "./pages/committee/Tokosavorum";
+import ChatPage from "./pages/Chat";
 
 export default function App() {
   return (
@@ -25,6 +30,7 @@ export default function App() {
 
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
 
         {/* Student */}
@@ -68,6 +74,14 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/student/chat"
+          element={
+            <ProtectedRoute allow={["student"]}>
+              <ChatPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Lecturer */}
         <Route
@@ -94,6 +108,14 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/lecturer/chat"
+          element={
+            <ProtectedRoute allow={["lecturer"]}>
+              <ChatPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Admin */}
         <Route
@@ -101,6 +123,32 @@ export default function App() {
           element={
             <ProtectedRoute allow={["admin"]}>
               <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Committee */}
+        <Route
+          path="/committee"
+          element={
+            <ProtectedRoute allow={["committee"]}>
+              <CommitteeDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/committee/submissions"
+          element={
+            <ProtectedRoute allow={["committee"]}>
+              <CommitteeSubmissions />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/committee/tokosavorum"
+          element={
+            <ProtectedRoute allow={["committee"]}>
+              <CommitteeTokosavorum />
             </ProtectedRoute>
           }
         />

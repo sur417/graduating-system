@@ -23,7 +23,7 @@ cd graduating-system
 
 1. **Backend:** See [RUN.md](RUN.md) — install dependencies, set `.env` (e.g. `DATABASE_URL`, `CORS_ORIGINS`), then run `uvicorn app.main:app --reload`.
 2. **Frontend:** `cd frontend`, `npm install`, `npm run dev`. Open http://localhost:5173.
-3. **Network & HTTPS:** See [NETWORK_AND_HTTPS.md](NETWORK_AND_HTTPS.md) for access from other devices and HTTPS (grading_system.am).
+3. **Network & HTTPS:** See [docs/NETWORK_AND_HTTPS.md](docs/NETWORK_AND_HTTPS.md) for access from other devices and HTTPS (grading_system.am).
 
 ---
 
@@ -31,5 +31,6 @@ cd graduating-system
 
 - `app/` — FastAPI backend (auth, student, lecturer, admin routers)
 - `frontend/` — React + Vite frontend
+- `docs/` — Documentation (network, HTTPS, etc.)
 - `.env` — Backend config (do not commit secrets)
 - `frontend/.env` — Frontend config (e.g. `VITE_API_URL` for production)

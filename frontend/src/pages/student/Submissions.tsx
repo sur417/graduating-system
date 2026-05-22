@@ -2,7 +2,16 @@ import { useEffect, useState } from "react";
 import Card from "../../components/Card";
 import { studentSubmissions } from "../../api/api";
 
-type Row = { id: number; status: string; filename?: string; subject?: string; subject_name?: string; grade?: number };
+type Row = {
+  id: number;
+  status: string;
+  filename?: string;
+  subject?: string;
+  subject_name?: string;
+  grade?: number;
+  final_score?: number | null;
+  average_review?: number | null;
+};
 
 export default function StudentSubmissions() {
   const [rows, setRows] = useState<Row[]>([]);
@@ -48,7 +57,14 @@ export default function StudentSubmissions() {
                     {r.status}
                   </span>
                 </td>
-                <td>{r.grade ?? "—"}</td>
+                <td>
+                  <strong>{r.final_score ?? r.grade ?? "—"}</strong>
+                  {r.average_review != null && (
+                    <div className="small" style={{ marginTop: 4 }}>
+                      Avg reviews: {r.average_review}
+                    </div>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

@@ -1,4 +1,4 @@
-export type Role = "student" | "lecturer" | "admin";
+export type Role = "student" | "lecturer" | "admin" | "committee";
 
 const TOKEN_KEY = "access_token";
 const ROLE_KEY = "role";

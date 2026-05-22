@@ -24,8 +24,10 @@ uploads/
 .idea/
 .DS_Store
 *.suo
-.cursor/
+
+# Self-signed certs (dev only; generate with certs/gen_self_signed.ps1)
+certs/*.pem
+certs/*.key
 
 # Debug logs
-.cursor/debug.log
 *.log
